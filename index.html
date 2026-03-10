@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Building Production-Grade E-commerce API with Clean Architecture | Code With Ganesh</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <div class="logo">Code With Ganesh</div>
+    <nav>
+      <a href="#">Blog</a>
+      <a href="#">Projects</a>
+      <a href="#">About</a>
+      <button id="toggle">☀️</button>
+    </nav>
+  </header>
+
+  <main>
+    <article class="blog">
+      <h1>Building Production-Grade E-commerce API with Clean Architecture</h1>
+      <div class="meta">
+        March 09, 2026 · 5 min read
+      </div>
+
+      <h2>Understanding Clean Architecture</h2>
+
+      <p>
+        Before we start building we need to understand what exactly
+        <strong>Clean Architecture</strong> is.
+      </p>
+
+      <p>
+        To understand it, let's consider a simple real-world scenario.
+      </p>
+
+      <h3>Hospital Example</h3>
+      <p>
+        Imagine you visit a hospital for treatment. Do you walk straight to the lab technician or the pharmacy counter? Of course not.
+      </p>
+      <p>
+        The typical flow looks like this:<br>
+        <strong>You (the patient) → Reception → Doctor → (maybe) Lab → (maybe) Pharmacy</strong>
+      </p>
+      <p>
+        Each person/role has a single, clear responsibility.
+      </p>
+      <p>
+        If the pharmacy upgrades its billing software, changes medicine suppliers, or even switches to a completely new inventory system, the doctor's ability to diagnose and prescribe remains completely unaffected.
+      </p>
+
+      <blockquote>
+        That stability — where inner concerns stay protected from outer changes — is the core idea of Clean Architecture.
+      </blockquote>
+
+      <h3>Connecting This to Software</h3>
+      <p>
+        Just like the doctor's diagnostic logic stays independent of how lab results are delivered or how prescriptions are filled, your application's <strong>business logic</strong> (use cases, rules, policies) should remain independent of:
+      </p>
+      <ul>
+        <li>Databases (SQL, NoSQL, file system…)</li>
+        <li>UI frameworks (React, Angular, mobile…)</li>
+        <li>External APIs, message queues, payment gateways</li>
+      </ul>
+
+      <div class="diagram">
+        <img src="https://blog.cleancoder.com/uncle-bob/images/2012-08-13-the-clean-architecture/CleanArchitecture.jpg"
+             alt="Clean Architecture diagram by Robert C. Martin (Uncle Bob)"
+             style="max-width:100%; height:auto; border-radius:8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+        <p style="text-align:center; margin-top:16px; color:#94a3b8; font-size:0.95rem;">
+          Clean Architecture by Robert C. Martin (Uncle Bob) — source: blog.cleancoder.com
+        </p>
+      </div>
+
+      <h3>What We Will Learn Next</h3>
+      <p>
+        In the upcoming sections of this series we will explore:
+      </p>
+      <ul>
+        <a href="problems-with-bad.html">
+          <li>Problems with Bad Architecture</li>
+        </a>
+      </ul>
+
+      <!-- Future parts of the series can continue from here -->
+    </article>
+  </main>
+
+  <footer>
+    <p>© 2026 Code With Ganesh</p>
+    <button onclick="sharePost()">Share Article</button>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

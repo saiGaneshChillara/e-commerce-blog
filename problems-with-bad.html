@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Problems with Bad Architecture: Stop Writing Spaghetti Code in Node.js | Code With Ganesh</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Prism.js for code highlighting -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-okaidia.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+  <!-- Optional: copy-to-clipboard button for code blocks -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.11/clipboard.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <div class="logo">Code With Ganesh</div>
+    <nav>
+      <a href="#">Blog</a>
+      <a href="#">Projects</a>
+      <a href="#">About</a>
+      <button id="toggle">☀️</button>
+    </nav>
+  </header>
+
+  <main>
+    <article class="blog">
+      <h1>Problems with Bad Architecture: Stop Writing Spaghetti Code in Node.js (Beginner-Friendly Guide)</h1>
+      <div class="meta">
+        March 10, 2026 · 7 min read
+      </div>
+
+      <p>Hey there! 👋</p>
+      <p>If you're a beginner or intermediate developer building Node.js/Express apps, you've probably written code like this:</p>
+
+      <pre><code class="language-javascript">app.post("/users", async (req, res) => {
+  const user = await db.collection("users").insertOne({
+    email: req.body.email,
+    password: req.body.password
+  });
+
+  res.json(user);
+});</code></pre>
+
+      <p>Looks simple, right? But tomorrow if you want to:</p>
+      <ul>
+        <li>Switch from MongoDB → PostgreSQL</li>
+        <li>Add password hashing</li>
+        <li>Move to a different ORM</li>
+        <li>Write unit tests without a real database</li>
+      </ul>
+      <p>…everything breaks. You end up touching the same file over and over. That's <strong>spaghetti code</strong> — everything tangled together.</p>
+
+      <p>This is where <strong>Clean Architecture</strong> saves the day.</p>
+
+      <h2>Remember the Hospital Visit? 🏥</h2>
+      <p>You don't walk straight to the lab technician or pharmacy counter when you go for treatment.</p>
+      <p>The flow is:</p>
+      <p><strong>You (patient) → Reception → Doctor → (maybe) Lab → (maybe) Pharmacy</strong></p>
+      <p>Each person has one clear job:</p>
+      <ul>
+        <li>Reception handles check-in (like your API endpoint)</li>
+        <li>Doctor makes decisions based on rules (business logic)</li>
+        <li>Lab & Pharmacy are tools that can change (database, external services)</li>
+      </ul>
+      <p>If the pharmacy upgrades its billing software or is under renovation? The doctor's job stays exactly the same.</p>
+
+      <blockquote>That's Clean Architecture in one sentence: Protect your core business rules so infrastructure changes don't break everything.</blockquote>
+
+      <h2>The Clean Architecture Layers (The Onion 🧅)</h2>
+      <p>Uncle Bob (Robert C. Martin) drew it like concentric circles — dependencies always point inward.</p>
+
+      <div class="diagram">
+        <img src="https://blog.cleancoder.com/uncle-bob/images/2012-08-13-the-clean-architecture/CleanArchitecture.jpg"
+             alt="Clean Architecture onion diagram by Uncle Bob"
+             style="max-width:100%; height:auto; border-radius:8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+        <p style="text-align:center; margin-top:16px; color:#94a3b8; font-size:0.95rem;">
+          Classic Clean Architecture diagram (source: blog.cleancoder.com)
+        </p>
+      </div>
+
+      <p>For a simple Node.js app, we simplify it to:</p>
+      <ol>
+        <li><strong>Controllers</strong> (outermost) → Handle HTTP, requests/responses</li>
+        <li><strong>Use Cases</strong> → The brain — business rules & logic</li>
+        <li><strong>Repositories</strong> → Data access (abstracts the database)</li>
+        <li><strong>Database / External</strong> → Actual MongoDB, PostgreSQL, etc.</li>
+      </ol>
+      <p>Arrows point inward → Inner layers know nothing about outer layers.</p>
+
+      <h2>Let's Break Down Each Layer with Real Code</h2>
+
+      <h3>1. Controller (API Layer) — Just the Doorway 🚪</h3>
+      <p>Only cares about HTTP.</p>
+
+      <pre><code class="language-javascript">// controllers/user.controller.js
+async function registerUser(req, res) {
+  try {
+    const userData = req.body;
+    const newUser = await registerUserUseCase.execute(userData);
+    res.status(201).json(newUser);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+}</code></pre>
+
+      <ul>
+        <li>Gets request</li>
+        <li>Calls use case</li>
+        <li>Sends response</li>
+        <li>No business rules, no database code here.</li>
+      </ul>
+
+      <h3>2. Use Case (Business Logic) — The Doctor 🩺</h3>
+      <p>This is where real decisions happen.</p>
+
+      <pre><code class="language-javascript">// usecases/registerUser.js
+class RegisterUser {
+  constructor(userRepository) {
+    this.userRepository = userRepository;
+  }
+
+  async execute(data) {
+    if (!data.email) {
+      throw new Error("Email is required");
+    }
+    if (!data.password || data.password.length < 8) {
+      throw new Error("Password must be at least 8 characters");
+    }
+
+    // Could add: check if email already exists, hash password, etc.
+    const user = { email: data.email, /* hashed password later */ };
+    return await this.userRepository.create(user);
+  }
+}</code></pre>
+
+      <ul>
+        <li>Enforces rules (validation, policies)</li>
+        <li>Orchestrates steps</li>
+        <li>Depends only on abstractions (repository interface), not concrete DB</li>
+      </ul>
+
+      <h3>3. Repository (Data Access) — The Tools 🔧</h3>
+      <p>Hides how data is stored.</p>
+
+      <pre><code class="language-javascript">// repositories/user.repository.js
+class UserRepository {
+  async create(userData) {
+    // This is the ONLY place that knows about MongoDB
+    const result = await db.collection("users").insertOne(userData);
+    return { id: result.insertedId, ...userData };
+  }
+
+  // Later you can swap to:
+  // async create(userData) { return prisma.user.create({ data: userData }); }
+}</code></pre>
+
+      <p>Change database? Only touch this file.</p>
+
+      <h2>Folder Structure Clean Architects Love 📂</h2>
+
+      <pre><code class="language-text">src/
+├── controllers/
+│   └── user.controller.js
+├── usecases/
+│   └── registerUser.js
+├── repositories/
+│   └── user.repository.js
+├── entities/          (optional: domain models)
+│   └── user.js
+└── config/            (DB connection, etc.)
+    └── database.js</code></pre>
+
+      <p>Clean separation = easy to test, easy to change.</p>
+
+      <div class="diagram">
+        <img src="https://khalilstemmler.com/img/blog/enterprise-node/use-cases/structured-around-use-cases.png"
+             alt="Node.js Clean Architecture folder structure example - feature-based use cases"
+             style="max-width:100%; height:auto; border-radius:8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+        <p style="text-align:center; margin-top:16px; color:#94a3b8; font-size:0.95rem;">
+          Feature-based folder structure example (inspired by Khalil Stemmler)
+        </p>
+      </div>
+
+      <h2>The Golden Rule ⭐ (Never Forget This)</h2>
+      <p>Inner layers DO NOT depend on outer layers.</p>
+      <ul>
+        <li>Business logic never imports Express req/res</li>
+        <li>Business logic never imports mongoose or prisma</li>
+        <li>Database code never decides business rules</li>
+      </ul>
+      <p>Dependencies point inward — that's why changes in outer layers (framework, DB, UI) don't break the core.</p>
+
+      <h2>Quick Test: Did You Get It? 😄</h2>
+      <p><strong>Question:</strong> Tomorrow we switch from MongoDB → PostgreSQL (or add caching, or go serverless). How many files should change?</p>
+      <p><strong>Correct answer:</strong> Only the repository layer (maybe config too).</p>
+      <p>If you said "controllers" or "use cases" → go back and re-read the golden rule! 😉</p>
+
+      <h2>One-Line Summary</h2>
+      <p><strong>Clean Architecture = separating responsibilities so that changing databases, frameworks, or APIs doesn't force you to rewrite your entire business logic.</strong></p>
+      <p>Your app becomes:</p>
+      <ul>
+        <li>Testable (mock repositories)</li>
+        <li>Maintainable (change one layer)</li>
+        <li>Independent (core lives forever)</li>
+      </ul>
+
+      <p>Ready to refactor your messy Express app? Start small — extract one endpoint into controller + use case + repository. You'll feel the difference immediately.</p>
+
+      <h3>What We Will Learn Next</h3>
+      <p>
+        In the upcoming sections of this series we will explore:
+      </p>
+      <ul>
+        <a href="#">
+          <li>First step in building our E-commerce API</li>
+        </a>
+      </ul>
+    </article>
+  </main>
+
+  <footer>
+    <p>© 2026 Code With Ganesh</p>
+    <button onclick="sharePost()">Share Article</button>
+  </footer>
+
+  <script src="script.js"></script>
+  <!-- Optional: Add copy buttons to code blocks -->
+  <script>
+    document.querySelectorAll('pre code').forEach((block) => {
+      const button = document.createElement('button');
+      button.className = 'copy-btn';
+      button.textContent = 'Copy';
+      block.parentNode.insertBefore(button, block);
+
+      const clipboard = new ClipboardJS(button, {
+        text: () => block.textContent
+      });
+
+      clipboard.on('success', () => {
+        button.textContent = 'Copied!';
+        setTimeout(() => button.textContent = 'Copy', 2000);
+      });
+    });
+  </script>
+  <style>
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 6px 12px;
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    pre {
+      position: relative;
+      background: #020617;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    body.light pre {
+      background: #f1f5f9;
+    }
+    body.light .copy-btn {
+      background: #cbd5e1;
+      color: #0f172a;
+    }
+  </style>
+</body>
+</html>
