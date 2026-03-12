@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Designing a Scalable Folder Structure for Our Node.js E-commerce API (Clean Architecture + Feature-Based) | Code With Ganesh</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Prism.js for code highlighting -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-okaidia.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+  <!-- Clipboard.js for copy buttons -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.11/clipboard.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <div class="logo">Code With Ganesh</div>
+    <nav>
+      <a href="problems-with-bad.html">← Previous Post</a>
+      <a href="index.html">Series Home</a>
+      <a href="#">Blog</a>
+      <a href="#">Projects</a>
+      <a href="#">About</a>
+      <button id="toggle">☀️</button>
+    </nav>
+  </header>
+
+  <main>
+    <article class="blog">
+      <h1>Designing a Scalable Folder Structure for Our Node.js E-commerce API (Clean Architecture + Feature-Based)</h1>
+      <div class="meta">
+        March 11, 2026 · 8 min read
+      </div>
+
+      <p>Hey folks! 👋</p>
+      <p>In the last post, we saw how messy traditional code gets when everything (HTTP, business rules, DB) is thrown together. We fixed that with Clean Architecture layers.</p>
+      <p>But layers alone aren't enough when your app grows to 20+ features. Scrolling through giant <code>controllers/</code> or <code>services/</code> folders becomes a nightmare.</p>
+      <p>The fix? Organize by <strong>feature</strong> (also called vertical slices or feature-first), while keeping Clean Architecture inside each feature.</p>
+
+      <h2>Goal Recap</h2>
+      <ul>
+        <li>Related code stays close together</li>
+        <li>Easy to navigate and add new features</li>
+        <li>Scales beautifully as the e-commerce app grows</li>
+      </ul>
+
+      <h2>Step 1: Identify the Core Business Features</h2>
+      <p>E-commerce revolves around clear business capabilities:</p>
+      <ul>
+        <li>Users (registration, profiles, addresses)</li>
+        <li>Products (catalog, details, search)</li>
+        <li>Cart (add/remove items, totals)</li>
+        <li>Orders (create, track, cancel)</li>
+        <li>Payments (integrate gateways like Stripe/Razorpay)</li>
+        <li>Reviews & Authentication (login, JWT, roles)</li>
+      </ul>
+      <p>We group code by these features instead of by type.</p>
+      <pre><code class="language-text">src/
+└── features/
+    ├── users/
+    ├── products/
+    ├── cart/
+    ├── orders/
+    ├── payments/
+    └── reviews/</code></pre>
+      <p>Want to work on "products"? Just open <code>src/features/products</code> — everything is right there. No more hunting across folders!</p>
+
+      <h2>Step 2: Apply Clean Architecture Inside Each Feature</h2>
+      <p>Inside a feature folder, we still separate concerns using Clean layers:</p>
+      <pre><code class="language-text">src/
+└── features/
+    └── users/
+        ├── domain/          ← Core business concepts (pure JS/TS, no frameworks!)
+        ├── application/     ← Use cases / business flows
+        ├── infrastructure/  ← DB, external services (Mongo, email, etc.)
+        └── presentation/    ← API controllers, routes, validation</code></pre>
+
+      <h3>Domain Layer — The Heart ❤️</h3>
+      <p>Pure business rules. No Express, no MongoDB imports.</p>
+      <p>Contains:</p>
+      <ul>
+        <li>Entities (e.g., User with methods like <code>changeEmail()</code>)</li>
+        <li>Value Objects (e.g., Email, Password)</li>
+        <li>Repository interfaces (abstract, e.g., <code>IUserRepository</code>)</li>
+      </ul>
+      <pre><code class="language-text">domain/
+├── entities/
+│   └── User.js
+└── repositories/
+    └── IUserRepository.js   // ← just the contract!</code></pre>
+      <p><strong>Rule:</strong> This layer never depends on outer layers or tech. It stays stable forever.</p>
+
+      <h3>Application Layer — The Brain 🧠</h3>
+      <p>Use cases — what the system can actually do.</p>
+      <p>Examples: RegisterUser, LoginUser, UpdateProfile, AddAddress</p>
+      <pre><code class="language-text">application/
+└── use-cases/
+    ├── registerUser.js
+    ├── loginUser.js
+    └── updateProfile.js</code></pre>
+      <p>These coordinate domain entities + call repositories (via interfaces).</p>
+
+      <h3>Infrastructure Layer — The Tools 🔧</h3>
+      <p>Concrete implementations of domain interfaces.</p>
+      <pre><code class="language-text">infrastructure/
+├── repositories/
+│   └── MongoUserRepository.js   // implements IUserRepository
+└── services/
+    └── JwtService.js</code></pre>
+      <p>Switch DB from Mongo → PostgreSQL? Only change files here. Domain & application stay untouched!</p>
+
+      <h3>Presentation Layer — The Doorway 🚪</h3>
+      <p>Handles HTTP (Express routes/controllers).</p>
+      <pre><code class="language-text">presentation/
+├── controllers/
+│   └── userController.js
+├── routes/
+│   └── userRoutes.js
+└── dtos/                  (optional: request/response shapes)
+    └── registerUser.dto.js</code></pre>
+      <p>It calls application use cases and returns responses.</p>
+
+      <h2>Full Example: Users Feature Folder</h2>
+      <pre><code class="language-text">src/
+└── features/
+    └── users/
+        ├── domain/
+        │   ├── entities/
+        │   │   └── User.js
+        │   └── repositories/
+        │       └── IUserRepository.js
+        ├── application/
+        │   └── use-cases/
+        │       ├── registerUser.js
+        │       ├── loginUser.js
+        │       └── updateProfile.js
+        ├── infrastructure/
+        │   ├── repositories/
+        │   │   └── MongoUserRepository.js
+        │   └── services/
+        │       └── JwtService.js
+        └── presentation/
+            ├── controllers/
+            │   └── userController.js
+            ├── routes/
+            │   └── userRoutes.js
+            └── dtos/
+                └── registerUser.dto.js</code></pre>
+
+      <p>Repeat this pattern for <code>products/</code>, <code>orders/</code>, etc.</p>
+
+      <div class="diagram">
+        <img src="https://blog.cleancoder.com/uncle-bob/images/2012-08-13-the-clean-architecture/CleanArchitecture.jpg"
+             alt="Classic Clean Architecture onion diagram by Uncle Bob"
+             style="max-width:100%; height:auto; border-radius:8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+        <p style="text-align:center; margin-top:16px; color:#94a3b8; font-size:0.95rem;">
+          Classic Clean Architecture (onion) — dependencies point inward
+        </p>
+      </div>
+
+      <div class="diagram">
+        <img src="https://miro.medium.com/v2/resize:fit:1400/1*HrF516HEDpHeyuyKiRyeMQ.png"
+             alt="Vertical slice vs layered architecture comparison"
+             style="max-width:100%; height:auto; border-radius:8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+        <p style="text-align:center; margin-top:16px; color:#94a3b8; font-size:0.95rem;">
+          Vertical slices (feature-based) vs traditional horizontal layers — features group everything vertically
+        </p>
+      </div>
+
+      <h2>Why This Combo Rocks for E-commerce</h2>
+      <ul>
+        <li><strong>High cohesion</strong> — All "user" code in one place → faster development</li>
+        <li><strong>Low coupling</strong> — Features don't touch each other unless needed</li>
+        <li><strong>Scalability</strong> — Add "subscriptions" or "wishlist" as new feature folders</li>
+        <li><strong>Maintainability</strong> — New devs onboard quickly ("show me the orders feature")</li>
+        <li><strong>Testability</strong> — Mock infrastructure → unit test domain & application easily</li>
+        <li><strong>Tech independence</strong> — Swap DB, framework, or add GraphQL? Minimal pain</li>
+      </ul>
+
+      <p>This is a pragmatic blend of <strong>Clean Architecture</strong> (for inner stability) + <strong>Vertical Slice</strong> (for outer organization). Many production Node.js e-commerce APIs use exactly this.</p>
+
+      <ul>
+        <a href="#">
+          <li>Setting up the project</li>
+        </a>
+      </ul>
+    </article>
+  </main>
+
+  <footer>
+    <p>© 2026 Code With Ganesh</p>
+    <button onclick="sharePost()">Share Article</button>
+  </footer>
+
+  <script src="script.js"></script>
+  <!-- Copy buttons for code blocks -->
+  <script>
+    document.querySelectorAll('pre code').forEach((block) => {
+      const button = document.createElement('button');
+      button.className = 'copy-btn';
+      button.textContent = 'Copy';
+      block.parentNode.insertBefore(button, block);
+
+      const clipboard = new ClipboardJS(button, {
+        text: () => block.textContent
+      });
+
+      clipboard.on('success', () => {
+        button.textContent = 'Copied!';
+        setTimeout(() => button.textContent = 'Copy', 2000);
+      });
+    });
+  </script>
+  <style>
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 6px 12px;
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    pre {
+      position: relative;
+      background: #020617;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    body.light pre {
+      background: #f1f5f9;
+    }
+    body.light .copy-btn {
+      background: #cbd5e1;
+      color: #0f172a;
+    }
+  </style>
+</body>
+</html>

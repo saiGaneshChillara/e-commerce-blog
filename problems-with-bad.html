@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,10 +15,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 </head>
+
 <body>
   <header>
     <div class="logo">Code With Ganesh</div>
     <nav>
+      <a href="index.html">← Previous Post</a>
       <a href="#">Blog</a>
       <a href="#">Projects</a>
       <a href="#">About</a>
@@ -33,7 +36,8 @@
       </div>
 
       <p>Hey there! 👋</p>
-      <p>If you're a beginner or intermediate developer building Node.js/Express apps, you've probably written code like this:</p>
+      <p>If you're a beginner or intermediate developer building Node.js/Express apps, you've probably written code like
+        this:</p>
 
       <pre><code class="language-javascript">app.post("/users", async (req, res) => {
   const user = await db.collection("users").insertOne({
@@ -51,7 +55,8 @@
         <li>Move to a different ORM</li>
         <li>Write unit tests without a real database</li>
       </ul>
-      <p>…everything breaks. You end up touching the same file over and over. That's <strong>spaghetti code</strong> — everything tangled together.</p>
+      <p>…everything breaks. You end up touching the same file over and over. That's <strong>spaghetti code</strong> —
+        everything tangled together.</p>
 
       <p>This is where <strong>Clean Architecture</strong> saves the day.</p>
 
@@ -65,17 +70,19 @@
         <li>Doctor makes decisions based on rules (business logic)</li>
         <li>Lab & Pharmacy are tools that can change (database, external services)</li>
       </ul>
-      <p>If the pharmacy upgrades its billing software or is under renovation? The doctor's job stays exactly the same.</p>
+      <p>If the pharmacy upgrades its billing software or is under renovation? The doctor's job stays exactly the same.
+      </p>
 
-      <blockquote>That's Clean Architecture in one sentence: Protect your core business rules so infrastructure changes don't break everything.</blockquote>
+      <blockquote>That's Clean Architecture in one sentence: Protect your core business rules so infrastructure changes
+        don't break everything.</blockquote>
 
       <h2>The Clean Architecture Layers (The Onion 🧅)</h2>
       <p>Uncle Bob (Robert C. Martin) drew it like concentric circles — dependencies always point inward.</p>
 
       <div class="diagram">
         <img src="https://blog.cleancoder.com/uncle-bob/images/2012-08-13-the-clean-architecture/CleanArchitecture.jpg"
-             alt="Clean Architecture onion diagram by Uncle Bob"
-             style="max-width:100%; height:auto; border-radius:8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+          alt="Clean Architecture onion diagram by Uncle Bob"
+          style="max-width:100%; height:auto; border-radius:8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
         <p style="text-align:center; margin-top:16px; color:#94a3b8; font-size:0.95rem;">
           Classic Clean Architecture diagram (source: blog.cleancoder.com)
         </p>
@@ -177,8 +184,8 @@ class UserRepository {
 
       <div class="diagram">
         <img src="https://khalilstemmler.com/img/blog/enterprise-node/use-cases/structured-around-use-cases.png"
-             alt="Node.js Clean Architecture folder structure example - feature-based use cases"
-             style="max-width:100%; height:auto; border-radius:8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+          alt="Node.js Clean Architecture folder structure example - feature-based use cases"
+          style="max-width:100%; height:auto; border-radius:8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
         <p style="text-align:center; margin-top:16px; color:#94a3b8; font-size:0.95rem;">
           Feature-based folder structure example (inspired by Khalil Stemmler)
         </p>
@@ -194,12 +201,14 @@ class UserRepository {
       <p>Dependencies point inward — that's why changes in outer layers (framework, DB, UI) don't break the core.</p>
 
       <h2>Quick Test: Did You Get It? 😄</h2>
-      <p><strong>Question:</strong> Tomorrow we switch from MongoDB → PostgreSQL (or add caching, or go serverless). How many files should change?</p>
+      <p><strong>Question:</strong> Tomorrow we switch from MongoDB → PostgreSQL (or add caching, or go serverless). How
+        many files should change?</p>
       <p><strong>Correct answer:</strong> Only the repository layer (maybe config too).</p>
       <p>If you said "controllers" or "use cases" → go back and re-read the golden rule! 😉</p>
 
       <h2>One-Line Summary</h2>
-      <p><strong>Clean Architecture = separating responsibilities so that changing databases, frameworks, or APIs doesn't force you to rewrite your entire business logic.</strong></p>
+      <p><strong>Clean Architecture = separating responsibilities so that changing databases, frameworks, or APIs
+          doesn't force you to rewrite your entire business logic.</strong></p>
       <p>Your app becomes:</p>
       <ul>
         <li>Testable (mock repositories)</li>
@@ -207,14 +216,15 @@ class UserRepository {
         <li>Independent (core lives forever)</li>
       </ul>
 
-      <p>Ready to refactor your messy Express app? Start small — extract one endpoint into controller + use case + repository. You'll feel the difference immediately.</p>
+      <p>Ready to refactor your messy Express app? Start small — extract one endpoint into controller + use case +
+        repository. You'll feel the difference immediately.</p>
 
       <h3>What We Will Learn Next</h3>
       <p>
         In the upcoming sections of this series we will explore:
       </p>
       <ul>
-        <a href="#">
+        <a href="designing-folder-structure.html">
           <li>First step in building our E-commerce API</li>
         </a>
       </ul>
@@ -258,19 +268,23 @@ class UserRepository {
       cursor: pointer;
       font-size: 0.85rem;
     }
+
     pre {
       position: relative;
       background: #020617;
       border-radius: 8px;
       overflow: hidden;
     }
+
     body.light pre {
       background: #f1f5f9;
     }
+
     body.light .copy-btn {
       background: #cbd5e1;
       color: #0f172a;
     }
   </style>
 </body>
+
 </html>
